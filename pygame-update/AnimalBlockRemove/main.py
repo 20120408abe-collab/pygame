@@ -1278,6 +1278,12 @@ class SoundBox:
         yield from sound("call", ([("A5", 90), (None, 50), ("A5", 90), (None, 50), ("E6", 200)], sq, 0.18))
         # えらべないときの「ブッ」
         yield from sound("buzz", ([("C3", 160)], sq, 0.16))
+        # メニューで ↑↓ を押したときの「コッ」
+        yield from sound("move", ([("E6", 28)], tri, 0.35))
+        # 一番上まで積み上がって、ブロックがくずれるときの「ガラガラッ」
+        yield from sound("collapse", ("noise", 700, 0.55),
+                         ([("G5", 60), ("E5", 60), ("C5", 60), ("G4", 60), ("E4", 60), ("C4", 220)], sq, 0.14),
+                         ([("C3", 200), ("G2", 400)], tri, 0.4))
         # ランキング画面のファンファーレ
         yield from sound("rankin", ([("G5", 110), ("G5", 110), ("G5", 110), ("C6", 140), (None, 60),
                                      ("E6", 110), ("C6", 110), ("G6", 420)], sq, 0.16),
@@ -1969,6 +1975,7 @@ class App:
                         "delay": y * 22 + random.uniform(0, 120),  # 上の段から順にくずれる
                     })
         g.clear_board()
+        self.sound.play("collapse")     # ガラガラッ
         self.collapse = parts
         self.collapse_ms = 0
         self.collapses += 1
@@ -2361,8 +2368,10 @@ class App:
         # タイトル画面からはゲームを終われないようにしている (ESC も効かない)
         if key == pygame.K_UP:
             self.menu_index = (self.menu_index - 1) % len(self.MENU)
+            self.sound.play("move")
         elif key == pygame.K_DOWN:
             self.menu_index = (self.menu_index + 1) % len(self.MENU)
+            self.sound.play("move")
         elif key in (pygame.K_RETURN, pygame.K_SPACE):
             if self.menu_index == 0:
                 self.go_level()
@@ -2434,8 +2443,10 @@ class App:
         levels = list(DIFFICULTY)
         if key == pygame.K_UP:
             self.level_index = (self.level_index - 1) % len(levels)
+            self.sound.play("move")
         elif key == pygame.K_DOWN:
             self.level_index = (self.level_index + 1) % len(levels)
+            self.sound.play("move")
         elif key in (pygame.K_RETURN, pygame.K_SPACE):
             lv = levels[self.level_index]
             if lv not in self.available_levels():   # 鬼はまだえらべない
@@ -2994,6 +3005,7 @@ class App:
         if self.reset_confirm is not None:          # 「ほんとうにけしますか？」
             if key in (pygame.K_LEFT, pygame.K_RIGHT):
                 self.reset_yes = not self.reset_yes
+                self.sound.play("move")
             elif key in (pygame.K_RETURN, pygame.K_SPACE):
                 if self.reset_yes:
                     action = self.RESET_MENU[self.reset_confirm][2]
@@ -3009,8 +3021,10 @@ class App:
             return
         if key == pygame.K_UP:
             self.reset_index = (self.reset_index - 1) % len(self.RESET_MENU)
+            self.sound.play("move")
         elif key == pygame.K_DOWN:
             self.reset_index = (self.reset_index + 1) % len(self.RESET_MENU)
+            self.sound.play("move")
         elif key in (pygame.K_RETURN, pygame.K_SPACE):
             if self.RESET_MENU[self.reset_index][2] == "back":
                 self.go_title()
